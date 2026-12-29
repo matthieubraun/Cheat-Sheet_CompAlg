@@ -1,0 +1,756 @@
+<!--{"title":"Computational Algorithms","out":"CompAlg","a":"#0b6f86","b":"#c22457","c":"#6a5200"}-->
+
+<h2>Differential equations</h2>
+<div class="cols">
+
+<article class="bl f"><h3>The problem</h3>
+<p>First isolate <m>y'</m>. Then start from the known value <m>y_0</m> and advance in small steps.</p>
+<eq>\ua{y'}{slope}=f(t,y)\qquad \ub{y(t_0)=y_0}{known start}</eq>
+<where>
+y(t) :: the unknown function
+y' :: its derivative: the slope of the curve
+f(t,y) :: the rule that gives the slope at any point
+h :: step size: the distance between two times
+t_n,\ y_n :: time after <m>n</m> steps, and the computed value there
+s_1,s_2,\dots :: slopes tried inside one step ("stages")
+</where></article>
+
+<article class="bl f"><h3>Euler (one slope)</h3>
+<p>Follow the slope at the start of the step, in a straight line.</p>
+<eq>y_{n+1}=y_n+h\cdot\ua{f(t_n,y_n)}{slope at the start}</eq>
+<eq>t_{n+1}=t_n+h</eq>
+<figure data-fig="euler" data-min="1" data-max="12" data-step="1" data-val="3" data-name="steps" data-out="{v}" data-dec="0"></figure></article>
+
+<article class="bl f"><h3>Midpoint method</h3>
+<p>Go half a step, read the slope there, then use it for the whole step.</p>
+<eq>\begin{aligned}\ca{s_1}&=f(t_n,\,y_n)\\ \cb{s_2}&=f\!\left(t_n+\tfrac h2,\;y_n+\tfrac h2\,\ca{s_1}\right)\\ y_{n+1}&=y_n+h\,\cb{s_2}\end{aligned}</eq>
+<figure data-fig="mid"></figure></article>
+
+<article class="bl f"><h3>Trapezoid method</h3>
+<p>Average the slope at the start and the slope at the end.</p>
+<eq>\begin{aligned}\ca{s_1}&=f(t_n,\,y_n)\\ \cb{s_2}&=f(t_n+h,\;y_n+h\,\ca{s_1})\\ y_{n+1}&=y_n+\tfrac h2\,(\ca{s_1}+\cb{s_2})\end{aligned}</eq>
+<figure data-fig="heun"></figure></article>
+
+<article class="bl f"><h3>Classic Runge-Kutta (RK4)</h3>
+<p>Four slopes; the two in the middle count double.</p>
+<eq>\begin{aligned}\ca{s_1}&=f(t_n,\,y_n)\\ \cb{s_2}&=f\!\left(t_n+\tfrac h2,\;y_n+\tfrac h2\,\ca{s_1}\right)\\ \cb{s_3}&=f\!\left(t_n+\tfrac h2,\;y_n+\tfrac h2\,\cb{s_2}\right)\\ \cc{s_4}&=f(t_n+h,\;y_n+h\,\cb{s_3})\\ y_{n+1}&=y_n+\tfrac h6\,(\ca{s_1}+2\cb{s_2}+2\cb{s_3}+\cc{s_4})\end{aligned}</eq>
+<figure data-fig="rk4"></figure></article>
+
+<article class="bl"><h3>Order: how fast the error shrinks</h3>
+<p>Order <m>p</m> means: final error <m>\approx</m> constant <m>\times\,h^p</m>. Test: <m>y'=y</m>, <m>y(0)=1</m>, compute <m>y(1)=e</m>.</p>
+<table><tr><th>Method</th><th>Order</th><th>h halved: error ÷</th><th>Error, h = 0.1</th></tr>
+<tr><td>Euler</td><td>1</td><td>2</td><td>1.2 · 10⁻¹</td></tr>
+<tr><td>Midpoint, trapezoid</td><td>2</td><td>4</td><td>4.2 · 10⁻³</td></tr>
+<tr><td>Runge-Kutta 3</td><td>3</td><td>8</td><td>1.0 · 10⁻⁴</td></tr>
+<tr><td>RK4</td><td>4</td><td>16</td><td>2.1 · 10⁻⁶</td></tr></table>
+<figure data-fig="order"></figure></article>
+
+<article class="bl f"><h3>Runge-Kutta of order 2: general form</h3>
+<eq>\begin{aligned}s_1&=f(t_n,\,y_n)\\ s_2&=f(t_n+\ca{c_2}h,\;y_n+\cb{a_{21}}h\,s_1)\\ y_{n+1}&=y_n+h\,(\cc{\omega_1}s_1+\cc{\omega_2}s_2)\end{aligned}</eq>
+<p>The numbers are stored in a table (Butcher tableau):</p>
+<eq>\begin{array}{c|cc}0&&\\ \ca{c_2}&\cb{a_{21}}&\\ \hline &\cc{\omega_1}&\cc{\omega_2}\end{array}</eq>
+<where>
+c_i :: where in the step slope <m>i</m> is taken (0 = start, 1 = end)
+a_{ij} :: how much of slope <m>s_j</m> is used to reach that place
+\omega_i :: "omega", weight of slope <m>i</m> in the final average
+</where>
+<p>Quick check: the <m>\omega_i</m> add up to 1, and each row of <m>a</m> adds up to its <m>c_i</m>.</p></article>
+
+<article class="bl"><h3>The three order 2 tables</h3>
+<eq>\underset{\text{midpoint}}{\begin{array}{c|cc}0&&\\[4pt] \frac12&\frac12&\\[4pt] \hline \rule{0pt}{1.25em}&0&1\end{array}}\quad\underset{\text{optimal}}{\begin{array}{c|cc}0&&\\[4pt] \frac23&\frac23&\\[4pt] \hline \rule{0pt}{1.25em}&\frac14&\frac34\end{array}}\quad\underset{\text{trapezoid}}{\begin{array}{c|cc}0&&\\[4pt] 1&1&\\[4pt] \hline \rule{0pt}{1.25em}&\frac12&\frac12\end{array}}</eq></article>
+
+<article class="bl f"><h3>Runge-Kutta of order 3</h3>
+<eq>\begin{aligned}s_1&=f(t_n,\,y_n)\\ s_2&=f(t_n+\ca{c_2}h,\;y_n+\cb{a_{21}}h\,s_1)\\ s_3&=f(t_n+\ca{c_3}h,\;y_n+\cb{a_{31}}h\,s_1+\cb{a_{32}}h\,s_2)\\ y_{n+1}&=y_n+h\,(\cc{\omega_1}s_1+\cc{\omega_2}s_2+\cc{\omega_3}s_3)\end{aligned}</eq>
+<eq>\underset{\text{Kutta}}{\begin{array}{c|ccc}0&&&\\[4pt] \frac12&\frac12&&\\[4pt] 1&-1&2&\\[4pt] \hline \rule{0pt}{1.25em}&\frac16&\frac23&\frac16\end{array}}\;\;\underset{\text{optimal}}{\begin{array}{c|ccc}0&&&\\[4pt] \frac12&\frac12&&\\[4pt] \frac34&0&\frac34&\\[4pt] \hline \rule{0pt}{1.25em}&\frac29&\frac39&\frac49\end{array}}\;\;\underset{\text{two-thirds}}{\begin{array}{c|ccc}0&&&\\[4pt] \frac23&\frac23&&\\[4pt] \frac23&\frac13&\frac13&\\[4pt] \hline \rule{0pt}{1.25em}&\frac14&0&\frac34\end{array}}</eq></article>
+
+<article class="bl f"><h3>Runge-Kutta with error estimate</h3>
+<p>Runge-Kutta-Fehlberg idea: a result of order 3, plus one extra slope that tells how wrong the step is. These numbers are the Bogacki-Shampine pair (<code>ode23</code>).</p>
+<eq>\begin{aligned}s_1&=f(t_n,\,y_n)\\ s_2&=f\!\left(t_n+\tfrac h2,\;y_n+\tfrac h2 s_1\right)\\ s_3&=f\!\left(t_n+\tfrac34h,\;y_n+\tfrac34h\,s_2\right)\\ \ca{y_{n+1}}&=y_n+\tfrac h9\,(2s_1+3s_2+4s_3)\\ s_4&=f(t_n+h,\;\ca{y_{n+1}})\end{aligned}</eq>
+<eq>\ub{e_{n+1}}{error estimate}=\tfrac h{72}(-5s_1+6s_2+8s_3-9s_4)</eq>
+<p><m>e_{n+1}</m> is the order 3 result minus an order 2 result. <m>s_4</m> costs nothing extra: it is the <m>s_1</m> of the next step.</p></article>
+
+<article class="bl"><h3>Using the estimate to choose h</h3>
+<figure data-fig="adapt"></figure></article>
+
+<article class="bl f"><h3>Higher order becomes a system</h3>
+<p>One equation of order <m>n</m> becomes <m>n</m> equations of order 1. Give a name to <m>x</m> and to each derivative except the highest.</p>
+<eq>x''=-\sin(t)\,x'+2x</eq>
+<eq>\ca{y_1=x},\quad \cb{y_2=x'}\;\Rightarrow\;\begin{pmatrix}\ca{y_1}\\ \cb{y_2}\end{pmatrix}'=\begin{pmatrix}\cb{y_2}\\ -\sin(t)\,\cb{y_2}+2\ca{y_1}\end{pmatrix}</eq>
+<where>
+y_1 :: position <m>x</m>
+y_2 :: speed <m>x'</m>; its derivative is <m>x''</m>, given by the equation
+</where>
+<p>You need <m>n</m> start values, here <m>x(0)</m> and <m>x'(0)</m>.</p></article>
+
+<article class="bl ex"><h3>Euler on this system</h3>
+<eq>\begin{aligned}\ca{y_{1,n+1}}&=\ca{y_{1,n}}+h\,\cb{y_{2,n}}\\ \cb{y_{2,n+1}}&=\cb{y_{2,n}}+h\,\big(-\sin(t_n)\,\cb{y_{2,n}}+2\,\ca{y_{1,n}}\big)\end{aligned}</eq>
+<p>With <m>h=0.1</m>, <m>x(0)=1</m>, <m>x'(0)=0</m>:</p>
+<table><tr><th>t</th><th>y₁ = x</th><th>y₂ = x′</th></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr><td>0.1</td><td>1</td><td>0.2</td></tr><tr><td>0.2</td><td>1.02</td><td>0.3980</td></tr><tr><td>0.3</td><td>1.0598</td><td>0.5941</td></tr></table></article>
+
+<article class="bl warn"><h3>Watch out with systems</h3>
+<p>Each slope is a vector: compute <m>s_1</m> for <b>all</b> components, then <m>s_2</m> for all, and so on. Update <m>y_1</m> and <m>y_2</m> together, only from the old values.</p></article>
+</div>
+
+<h2>Nonlinear equations</h2>
+<div class="cols">
+
+<article class="bl f"><h3>Bisection</h3>
+<p>We look for a root: <m>f(r)=0</m>. Start with <m>a_0=a</m>, <m>b_0=b</m> where <m>f</m> is continuous and has opposite signs. Cut in two, keep the half with the sign change.</p>
+<eq>\cb{x_k}=\frac{a_k+b_k}2</eq>
+<eq>[a_{k+1},b_{k+1}]=\begin{cases}[a_k,\cb{x_k}]&\text{if } f(a_k)\,f(\cb{x_k})<0\\ [\cb{x_k},b_k]&\text{if } f(\cb{x_k})\,f(b_k)<0\end{cases}</eq>
+<where>
+a_k,\,b_k :: ends of the interval at step <m>k</m>
+x_k :: its middle: the current guess
+</where>
+<figure data-fig="bis"></figure></article>
+
+<article class="bl f"><h3>Newton</h3>
+<p>Follow the tangent down to the axis.</p>
+<eq>x_{k+1}=x_k-\frac{\ca{f(x_k)}}{\ub{f'(x_k)}{slope of tangent}}</eq>
+<figure data-fig="newton" data-min="1" data-max="3" data-step="1" data-val="2" data-name="steps" data-out="{v}" data-dec="0"></figure></article>
+
+<article class="bl f"><h3>Secant</h3>
+<p>Like Newton, but without derivative: use the line through the last two points.</p>
+<eq>x_{k+1}=x_k-\ca{f(x_k)}\cdot\ub{\frac{x_k-x_{k-1}}{f(x_k)-f(x_{k-1})}}{1 / slope of the line}</eq>
+<p>It needs two start values <m>x_0</m> and <m>x_1</m>.</p>
+<figure data-fig="secant"></figure></article>
+
+<article class="bl ex"><h3>Same root, three methods</h3>
+<p><m>f(x)=x^2-2</m>, root <m>r=\sqrt2=1.4142136</m>. Bisection on [1, 2], secant from 1 and 2, Newton from 2. New values:</p>
+<table><tr><th>Step</th><th>Bisection</th><th>Secant</th><th>Newton</th></tr>
+<tr><td>1</td><td>1.5</td><td>1.3333333</td><td>1.5</td></tr>
+<tr><td>2</td><td>1.25</td><td>1.4000000</td><td>1.4166667</td></tr>
+<tr><td>3</td><td>1.375</td><td>1.4146341</td><td>1.4142157</td></tr>
+<tr><td>4</td><td>1.4375</td><td>1.4142114</td><td>1.4142136</td></tr></table></article>
+
+<article class="bl f"><h3>Speed of convergence</h3>
+<eq>\ua{|x_{k+1}-r|}{next error}\le C\cdot\ua{|x_k-r|}{error now}^{\cb{\,p}}</eq>
+<where>
+r :: the root of <m>f</m>
+p :: order of convergence: the larger, the faster
+C :: a constant (must be below 1 when <m>p=1</m>)
+</where>
+<table><tr><th>Method</th><th>p</th><th>In practice</th></tr>
+<tr><td>Bisection</td><td>1</td><td>slow but sure: interval halved</td></tr>
+<tr><td>Fixed point</td><td>1</td><td>error × about |F′(r)|</td></tr>
+<tr><td>Secant</td><td>1.62</td><td>no derivative needed</td></tr>
+<tr><td>Newton</td><td>2</td><td>correct digits double</td></tr></table></article>
+
+<article class="bl warn"><h3>When Newton fails</h3>
+<p>If <m>f'(x_k)</m> is close to 0, the tangent is almost flat and the next point flies away. Start close to the root. At a double root (<m>f'(r)=0</m>) the order drops to 1.</p></article>
+
+<article class="bl f"><h3>Fixed point</h3>
+<p>Rewrite <m>f(x)=0</m> as <m>x=F(x)</m>, then repeat:</p>
+<eq>x_{k+1}=\ca{F}(x_k)</eq>
+<p>Example: <m>\cos x-x=0</m> becomes <m>x=\cos x</m>.</p>
+<figure data-fig="cobweb"></figure></article>
+
+<article class="bl f"><h3>Error bounds for the fixed point</h3>
+<eq>\cb{L}=\max_{x\in[a,b]}|F'(x)|<1</eq>
+<p>Before iterating (a priori), and after (a posteriori):</p>
+<eq>|x_k-r|\le\frac{\cb{L}^k}{1-\cb{L}}\,\ua{|x_1-x_0|}{first move}</eq>
+<eq>|x_k-r|\le\frac{\cb{L}}{1-\cb{L}}\,\uc{|x_k-x_{k-1}|}{last move}</eq>
+<where>
+r :: the fixed point: <m>r=F(r)</m>
+L :: Lipschitz constant: each step shrinks the error at least by this factor
+</where>
+<p><m>F</m> must also send <m>[a,b]</m> into itself. The first bound tells how many steps to plan, the second when to stop.</p></article>
+</div>
+
+<h2>Systems of nonlinear equations</h2>
+<div class="cols">
+
+<article class="bl ex"><h3>Fixed point form</h3>
+<p>Isolate <m>x</m> in one equation and <m>y</m> in the other:</p>
+<eq>\begin{cases}x^2-\ca{10x}+y^2+6=0\\ xy^2+x-\cb{10y}+5=0\end{cases}</eq>
+<eq>\vec F(x,y)=\begin{pmatrix}F_1\\F_2\end{pmatrix}=\frac1{10}\begin{pmatrix}x^2+y^2+6\\ xy^2+x+5\end{pmatrix}</eq>
+<p>Then iterate:</p>
+<eq>\begin{cases}\ca{x_{k+1}}=\frac1{10}(x_k^2+y_k^2+6)\\ \cb{y_{k+1}}=\frac1{10}(x_ky_k^2+x_k+5)\end{cases}</eq></article>
+
+<article class="bl f"><h3>Jacobian matrix</h3>
+<p>All first derivatives of <m>\vec F</m>. It plays the role of <m>F'(x)</m>.</p>
+<eq>J_{\vec F}(x,y)=\begin{pmatrix}\dfrac{\partial F_1}{\partial x}&\dfrac{\partial F_1}{\partial y}\\[8pt]\dfrac{\partial F_2}{\partial x}&\dfrac{\partial F_2}{\partial y}\end{pmatrix}</eq>
+<where>
+\frac{\partial F_1}{\partial x} :: how <m>F_1</m> changes when only <m>x</m> moves
+</where></article>
+
+<article class="bl f"><h3>When does it converge?</h3>
+<p>Two conditions on a closed region <m>D</m> (here a square):</p>
+<ol><li><m>\vec F</m> sends every point of <m>D</m> into <m>D</m>.</li>
+<li><m>\vec F</m> is a <b>contraction</b> on <m>D</m>: it brings points closer together.</li></ol>
+<eq>\cb{L}=\max_{(x,y)\in D}\|J_{\vec F}(x,y)\|<1</eq>
+<where>
+\|J\| :: size (norm) of the matrix, see the next card
+L :: Lipschitz constant, as with one unknown
+</where>
+<p>Then there is exactly one solution in <m>D</m>, and any start in <m>D</m> leads to it.</p>
+<figure data-fig="domain"></figure></article>
+
+<article class="bl f"><h3>Matrix norm used here</h3>
+<p>Square every entry, add, take the root (Frobenius norm):</p>
+<eq>\|A\|=\sqrt{a_{11}^2+a_{12}^2+\dots+a_{nn}^2}</eq>
+<p>It is never smaller than the true 2-norm of the matrix, so the bounds stay safe.</p></article>
+
+<article class="bl ex"><h3>Check the example on D</h3>
+<p><m>D</m>: <m>-1\le x\le1</m> and <m>-1\le y\le1</m>.</p>
+<p><b>1. Stays in D</b></p>
+<eq>\begin{aligned}0.6\le F_1&\le\tfrac1{10}(1+1+6)=0.8\\ 0.3\le F_2&\le\tfrac1{10}(1+1+5)=0.7\end{aligned}</eq>
+<p><b>2. Contraction</b></p>
+<eq>J_{\vec F}=\frac1{10}\begin{pmatrix}2x&2y\\ y^2+1&2xy\end{pmatrix}</eq>
+<eq>\begin{aligned}\|J_{\vec F}\|&=\tfrac1{10}\sqrt{4x^2+4y^2+(y^2+1)^2+4x^2y^2}\\ &\le\tfrac1{10}\sqrt{4+4+4+4}=\cb{\tfrac25}\end{aligned}</eq></article>
+
+<article class="bl f"><h3>Error bounds for a system</h3>
+<p>Same as with one unknown; the distance is now in the plane.</p>
+<eq>E_k\le\frac{\cb{L}^k}{1-\cb{L}}\,\ua{\sqrt{(x_1-x_0)^2+(y_1-y_0)^2}}{first move}</eq>
+<eq>E_k\le\frac{\cb{L}}{1-\cb{L}}\,\uc{\sqrt{(x_k-x_{k-1})^2+(y_k-y_{k-1})^2}}{last move}</eq>
+<where>
+E_k :: distance between step <m>k</m> and the true solution
+</where></article>
+
+<article class="bl ex"><h3>Fixed point iterations</h3>
+<p>Start at (0, 0), with <m>L=\frac25</m>. The last column is the a posteriori bound:</p>
+<table><tr><th>k</th><th>x</th><th>y</th><th>Error at most</th></tr>
+<tr><td>1</td><td>0.6000</td><td>0.5000</td><td>0.521</td></tr>
+<tr><td>2</td><td>0.6610</td><td>0.5750</td><td>0.064</td></tr>
+<tr><td>3</td><td>0.6768</td><td>0.5880</td><td>0.014</td></tr>
+<tr><td>4</td><td>0.6804</td><td>0.5911</td><td>0.0032</td></tr>
+<tr><td>exact</td><td>0.6815</td><td>0.5920</td><td></td></tr></table></article>
+
+<article class="bl f"><h3>Newton for two equations</h3>
+<p>Write the system as <m>f_1(x,y)=0</m>, <m>f_2(x,y)=0</m>. Replace it by its tangent and solve for the move:</p>
+<eq>\ua{J_{\vec f}(x_k,y_k)}{slopes}\begin{pmatrix}\cb{\Delta x}\\ \cb{\Delta y}\end{pmatrix}=-\begin{pmatrix}f_1\\f_2\end{pmatrix}</eq>
+<p>Solved by hand for 2 unknowns:</p>
+<eq>x_{k+1}=x_k+\frac{f_2\,\frac{\partial f_1}{\partial y}-f_1\,\frac{\partial f_2}{\partial y}}{\cc{\det J}}</eq>
+<eq>y_{k+1}=y_k+\frac{f_1\,\frac{\partial f_2}{\partial x}-f_2\,\frac{\partial f_1}{\partial x}}{\cc{\det J}}</eq>
+<eq>\cc{\det J}=\tfrac{\partial f_1}{\partial x}\tfrac{\partial f_2}{\partial y}-\tfrac{\partial f_1}{\partial y}\tfrac{\partial f_2}{\partial x}</eq>
+<where>
+\Delta x,\,\Delta y :: "delta", the move to make from step <m>k</m> to <m>k+1</m>
+\det J :: determinant of the Jacobian; it must not be 0
+</where>
+<p>Everything is evaluated at <m>(x_k,y_k)</m>.</p></article>
+
+<article class="bl ex"><h3>Newton iterations</h3>
+<eq>f_1=x^2-10x+y^2+6,\quad f_2=xy^2+x-10y+5</eq>
+<eq>J_{\vec f}=\begin{pmatrix}2x-10&2y\\ y^2+1&2xy-10\end{pmatrix}</eq>
+<table><tr><th>k</th><th>x</th><th>y</th><th>True error</th></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>0.90</td></tr>
+<tr><td>1</td><td>0.600000</td><td>0.560000</td><td>9 · 10⁻²</td></tr>
+<tr><td>2</td><td>0.680557</td><td>0.591516</td><td>1 · 10⁻³</td></tr>
+<tr><td>3</td><td>0.681494</td><td>0.592036</td><td>2 · 10⁻⁷</td></tr></table></article>
+
+<article class="bl warn"><h3>Two different functions</h3>
+<p>Newton uses <m>f</m>, the form "<m>\dots=0</m>". The fixed point method uses <m>F</m>, the form "<m>x=\dots</m>". Do not mix their Jacobians.</p></article>
+</div>
+
+<h2>Interpolation</h2>
+<div class="cols">
+
+<article class="bl"><h3>The idea</h3>
+<p>Through <m>n+1</m> points with different <m>x</m>, there is exactly one polynomial of degree <m>\le n</m>. It gives values between the points.</p>
+<figure data-fig="interp"></figure>
+<p>With many equally spaced points, a high degree polynomial can swing widely near the ends.</p></article>
+
+<article class="bl f"><h3>Lagrange polynomial</h3>
+<eq>P_n(x)=\sum_{j=0}^{n}\ca{y_j}\cdot\ub{\ell_j(x)}{switch j}</eq>
+<eq>\cb{\ell_j(x)}=\prod_{\substack{k=0\\k\ne j}}^{n}\frac{x-x_k}{x_j-x_k}</eq>
+<where>
+x_j,\,y_j :: the given points
+\ell_j(x) :: equals 1 at <m>x_j</m> and 0 at all other given points
+\prod :: product: multiply all the fractions, skip <m>k=j</m>
+</where>
+<figure data-fig="basis"></figure></article>
+
+<article class="bl ex"><h3>Example with three points</h3>
+<p>Points (0, 1), (1, 3), (2, 2):</p>
+<eq>\begin{aligned}\ell_0&=\frac{(x-1)(x-2)}{(0-1)(0-2)}=\tfrac12(x-1)(x-2)\\ \ell_1&=\frac{(x-0)(x-2)}{(1-0)(1-2)}=-x(x-2)\\ \ell_2&=\frac{(x-0)(x-1)}{(2-0)(2-1)}=\tfrac12x(x-1)\end{aligned}</eq>
+<eq>P_2=\ca1\,\ell_0+\ca3\,\ell_1+\ca2\,\ell_2=-\tfrac32x^2+\tfrac72x+1</eq>
+<p>Between the points: <m>P_2(1.5)=2.875</m>.</p></article>
+
+<article class="bl f"><h3>Two points: a straight line</h3>
+<eq>P_1(x)=y_0+\ub{\frac{y_1-y_0}{x_1-x_0}}{slope}\,(x-x_0)</eq></article>
+</div>
+
+<h2>Numerical integration</h2>
+<div class="cols">
+
+<article class="bl f"><h3>Composite trapezoid rule</h3>
+<p>Cut <m>[a,b]</m> into <m>n</m> equal pieces; join the points with straight lines.</p>
+<eq>T(h)=h\Big[\ca{\tfrac12f(a)}+\cb{\sum_{j=1}^{n-1}f(x_j)}+\ca{\tfrac12f(b)}\Big]</eq>
+<eq>h=\frac{b-a}n,\qquad x_j=a+j\,h</eq>
+<where>
+T(h) :: approximate value of <m>\int_a^bf(x)\,dx</m>
+h :: width of one piece
+x_j :: grid points, from <m>x_0=a</m> to <m>x_n=b</m>
+</where>
+<figure data-fig="trap" data-min="1" data-max="12" data-step="1" data-val="4" data-name="pieces" data-out="n = {v}" data-dec="0"></figure></article>
+
+<article class="bl f"><h3>Midpoint rule</h3>
+<p>One rectangle per piece, with the height taken in the middle.</p>
+<eq>M(h)=h\sum_{j=0}^{n-1}f(\cb{x_{j+1/2}}),\quad \cb{x_{j+1/2}}=a+(j+\tfrac12)h</eq>
+<where>
+M(h) :: approximate integral; <m>x_{j+1/2}</m> is the middle of piece <m>j</m>
+</where>
+<figure data-fig="midr"></figure>
+<p>Combined, they give the trapezoid rule with half the step, reusing all values:</p>
+<eq>T\!\left(\tfrac h2\right)=\tfrac12\,[\,T(h)+M(h)\,]</eq>
+<p>Check with <m>n=4</m>: <m>\tfrac12(1.8961+2.0523)=1.9742</m>.</p></article>
+
+<article class="bl f"><h3>Simpson's rule, one parabola</h3>
+<p>A parabola through the two ends and the middle:</p>
+<eq>S=\frac h3\Big[f(a)+\cb4\,f\!\left(\tfrac{a+b}2\right)+f(b)\Big],\quad h=\frac{b-a}{\cb2}</eq>
+<p>It is exact for polynomials up to degree 3.</p></article>
+
+<article class="bl f"><h3>Composite Simpson's rule</h3>
+<p>Use <m>n</m> parabolas side by side, so <m>2n</m> pieces:</p>
+<eq>\begin{aligned}S_c=\frac h3\Big(&f(a)+\cb4f(x_1)+f(b)\\&+2\sum_{k=1}^{n-1}\big[f(x_{2k})+2f(x_{2k+1})\big]\Big)\end{aligned}</eq>
+<eq>h=\frac{b-a}{\cb{2n}},\qquad x_j=a+j\,h</eq>
+<p>Weights in order: 1, <b>4</b>, 2, <b>4</b>, 2, …, <b>4</b>, 1.</p>
+<figure data-fig="simp" data-min="1" data-max="6" data-step="1" data-val="2" data-name="parabolas" data-out="n = {v}" data-dec="0"></figure></article>
+
+<article class="bl warn"><h3>Check what h means</h3>
+<p><m>h</m> is always the distance between two neighbouring points. Trapezoid: <m>\frac{b-a}n</m>. Composite Simpson: <m>\frac{b-a}{2n}</m>, because one parabola needs two pieces.</p></article>
+
+<article class="bl f"><h3>Newton-Cotes: the general recipe</h3>
+<p>Put the Lagrange polynomial <m>P_n</m> through <m>n+1</m> equally spaced points and integrate it instead of <m>f</m>.</p>
+<eq>Q_n=\int_a^b\!P_n(x)\,dx=\sum_{j=0}^n\cb{w_j}\,f(x_j)</eq>
+<eq>\cb{w_j}=\int_a^b\prod_{\substack{k=0\\k\ne j}}^n\frac{x-x_k}{x_j-x_k}\,dx</eq>
+<where>
+w_j :: weight of point <m>j</m>: it depends on the points, not on <m>f</m>
+f_j :: short for <m>f(x_j)</m>, with <m>h=\frac{b-a}n</m>, <m>x_0=a</m>, <m>x_n=b</m>
+</where></article>
+
+<article class="bl"><h3>Newton-Cotes: the first four</h3>
+<eq>\begin{aligned}Q_1&=\tfrac h2(f_0+f_1)\quad\text{trapezoid}\\ Q_2&=\tfrac h3(f_0+4f_1+f_2)\quad\text{Simpson}\\ Q_3&=\tfrac{3h}8(f_0+3f_1+3f_2+f_3)\\ Q_4&=\tfrac{2h}{45}(7f_0+32f_1+12f_2+32f_3+7f_4)\end{aligned}</eq></article>
+
+<article class="bl f"><h3>Romberg</h3>
+<p>Column 0: trapezoid rule, halving the step each time. Next columns: combine two neighbours to cancel the main error.</p>
+<eq>\ca{T_{i,0}}=T\!\left(\frac h{2^i}\right)</eq>
+<eq>T_{i,j}=\frac{4^j\,\cb{T_{i,j-1}}-\cc{T_{i-1,j-1}}}{4^j-1}</eq>
+<where>
+i :: row: how many times the step was halved
+j :: column: how many times we have improved
+T_{i,j-1} :: neighbour on the left
+T_{i-1,j-1} :: the one above that neighbour
+</where>
+<p>To gain from column <m>n</m>, <m>f</m> must have <m>2n+2</m> continuous derivatives.</p></article>
+
+<article class="bl ex"><h3>Romberg triangle for ∫ sin x from 0 to π</h3>
+<p>Exact value: 2. First step <m>h=\pi</m>.</p>
+<figure data-fig="romberg"></figure>
+<eq>T_{1,1}=\frac{4\cdot\cb{1.5708}-\cc{0}}{3}=2.0944</eq>
+<p>Column 1 is Simpson's rule. The best value is at the bottom right.</p></article>
+
+<article class="bl"><h3>Gauss: the idea</h3>
+<p>Newton-Cotes fixes equally spaced points. Gauss also <b>chooses where</b> to measure. With the right two places, the excess and the missing area cancel.</p>
+<figure data-fig="gaussq"></figure>
+<p>With <m>n</m> well-chosen points, the result is exact for polynomials up to degree <m>2n-1</m>. So 2 points already handle degree 3.</p></article>
+
+<article class="bl f"><h3>Gauss formula with 2 points</h3>
+<p>On the standard interval <m>[-1,1]</m>, both weights are 1:</p>
+<eq>\int_{-1}^1f(t)\,dt\approx f\!\left(\cb{-\tfrac1{\sqrt3}}\right)+f\!\left(\cb{\tfrac1{\sqrt3}}\right)</eq>
+<where>
+\pm\tfrac1{\sqrt3} :: the two places to measure, about <m>\pm0.577</m>
+</where></article>
+
+<article class="bl f"><h3>Gauss on any interval [a, b]</h3>
+<p>Shift to the centre, then stretch by the half width:</p>
+<eq>x=\ua{\frac{a+b}2}{centre m}+\uc{\frac{b-a}2}{half width r}\cdot t</eq>
+<eq>\int_a^bf(x)\,dx\approx \cc r\left[f\!\left(\ca m-\tfrac{\cc r}{\sqrt3}\right)+f\!\left(\ca m+\tfrac{\cc r}{\sqrt3}\right)\right]</eq>
+<figure data-fig="mapq"></figure></article>
+
+<article class="bl ex"><h3>Gauss example</h3>
+<p>Compute <m>\int_0^4x^3\,dx</m>. Here <m>\ca{m=2}</m> and <m>\cc{r=2}</m>.</p>
+<eq>\cb{x=2\mp\tfrac2{\sqrt3}}\approx0.845\text{ and }3.155</eq>
+<eq>\cc2\,(0.845^3+3.155^3)\approx2\,(0.604+31.396)=64</eq>
+<p>Exact value: <m>\frac{4^4}4=64</m>. The trapezoid rule, also with two values, gives <m>2(0+64)=128</m>.</p></article>
+
+<article class="bl warn"><h3>Do not forget the factor r</h3>
+<p>Because <m>dx=r\,dt</m>, the sum must be multiplied by <m>r=\frac{b-a}2</m>.</p></article>
+</div>
+
+<h2>Bézier curves</h2>
+<div class="cols">
+
+<article class="bl f"><h3>Definition</h3>
+<p><m>n+1</m> control points <m>P_0,\dots,P_n</m> pull the curve towards them.</p>
+<eq>B(t)=\sum_{i=0}^n\ca{P_i}\cdot\ub{\binom ni\,t^i(1-t)^{n-i}}{pull of point i at t}</eq>
+<where>
+B(t) :: a point of the curve
+t :: position along the curve, from 0 (start) to 1 (end)
+B_i^n(t) :: name of the "pull" factor: Bernstein polynomial
+\binom ni :: "n choose i" <m>=\frac{n!}{i!\,(n-i)!}</m>
+</where>
+<p>For every <m>t</m>, the pulls add up to 1.</p></article>
+
+<article class="bl warn"><h3>It does not pass through every point</h3>
+<p>In general the curve only touches the <b>first</b> and the <b>last</b> control point. It leaves <m>P_0</m> towards <m>P_1</m> and arrives at <m>P_n</m> from <m>P_{n-1}</m>.</p>
+<figure data-fig="bezier"></figure></article>
+
+<article class="bl f"><h3>De Casteljau's algorithm</h3>
+<p>Finds <m>B(t)</m> with averages only. On each segment, go the fraction <m>t</m> of the way, then repeat with the new points.</p>
+<eq>\begin{aligned}\ca{b_0^1}&=(1-t)\,b_0+t\,b_1\\ \ca{b_1^1}&=(1-t)\,b_1+t\,b_2\\ \cb{b_0^2}&=(1-t)\,\ca{b_0^1}+t\,\ca{b_1^1}\end{aligned}</eq>
+<where>
+b_0,b_1,b_2 :: the control points
+b_i^r :: point <m>i</m> after round <m>r</m> (<m>r</m> is not a power)
+b_0^2 :: the last one: it lies on the curve, <m>B(t)</m>
+</where></article>
+
+<article class="bl"><h3>The construction</h3>
+<figure data-fig="castel" data-min="0" data-max="1" data-step="0.01" data-val="0.3333" data-name="t" data-out="t = {v}" data-dec="2"></figure></article>
+
+<article class="bl ex"><h3>De Casteljau with numbers</h3>
+<p><m>b_0=\binom11</m>, <m>b_1=\binom2{5/2}</m>, <m>b_2=\binom4{3/2}</m> and <m>t=\frac13</m>. Each new point: <m>\frac23</m> of the one above left, plus <m>\frac13</m> of the one on the left.</p>
+<eq>\begin{array}{lll}b_0=\begin{bmatrix}1\\1\end{bmatrix}&&\\[14pt] b_1=\begin{bmatrix}2\\5/2\end{bmatrix}&\ca{b_0^1=\begin{bmatrix}4/3\\3/2\end{bmatrix}}&\\[14pt] b_2=\begin{bmatrix}4\\3/2\end{bmatrix}&\ca{b_1^1=\begin{bmatrix}8/3\\13/6\end{bmatrix}}&\cb{b_0^2=\begin{bmatrix}16/9\\31/18\end{bmatrix}}\end{array}</eq>
+<p>First one: <m>\frac23\cdot1+\frac13\cdot2=\frac43</m> and <m>\frac23\cdot1+\frac13\cdot\frac52=\frac32</m>.</p></article>
+</div>
+
+<h2>Linear systems: direct methods</h2>
+<div class="cols">
+
+<article class="bl f"><h3>The problem</h3>
+<eq>\ua{\begin{pmatrix}a_{11}&\cdots&a_{1n}\\ \vdots&\ddots&\vdots\\ a_{m1}&\cdots&a_{mn}\end{pmatrix}}{A: coefficients}\cdot\ub{\begin{pmatrix}x_1\\ \vdots\\ x_n\end{pmatrix}}{x: unknowns}=\begin{pmatrix}b_1\\ \vdots\\ b_m\end{pmatrix}</eq>
+<where>
+a_{ij} :: number in row <m>i</m>, column <m>j</m>
+m,\,n :: number of equations, number of unknowns
+</where>
+<p>System used in the examples:</p>
+<eq>\begin{pmatrix}1&2&3\\4&5&6\\7&8&10\end{pmatrix}\cdot\begin{pmatrix}x_1\\x_2\\x_3\end{pmatrix}=\begin{pmatrix}1\\2\\3\end{pmatrix}</eq></article>
+
+<article class="bl ex"><h3>Gaussian elimination</h3>
+<p>Create zeros below the diagonal, column by column. Subtract from a row a multiple of the <span class="ca">pivot</span> row, right-hand side included.</p>
+<eq>\left(\begin{array}{ccc|c}\ca1&2&3&1\\4&5&6&2\\7&8&10&3\end{array}\right)</eq>
+<p>Row 2 − <b>4</b> · row 1, and row 3 − <b>7</b> · row 1:</p>
+<eq>\left(\begin{array}{ccc|c}1&2&3&1\\ \cb0&\ca{-3}&-6&-2\\ \cb0&-6&-11&-4\end{array}\right)</eq>
+<p>Row 3 − <b>2</b> · row 2:</p>
+<eq>\left(\begin{array}{ccc|c}1&2&3&1\\ \cb0&-3&-6&-2\\ \cb0&\cb0&1&0\end{array}\right)</eq>
+<p>Then solve from the bottom up:</p>
+<eq>\begin{aligned}x_3&=0\\ x_2&=\tfrac{-2+6x_3}{-3}=\tfrac23\\ x_1&=1-2x_2-3x_3=-\tfrac13\end{aligned}</eq></article>
+
+<article class="bl warn"><h3>A row of zeros</h3>
+<p>Replace the 10 by 9 and the last row becomes <m>0\;0\;0\,|\,0</m>. The matrix is singular (<m>\det A=0</m>): no single solution, here infinitely many. If the right side were not 0, there would be none.</p></article>
+
+<article class="bl f"><h3>LU decomposition</h3>
+<p>Split a square matrix into two triangular ones. It is Gauss, but the steps are saved, so a new <m>b</m> is cheap.</p>
+<eq>A=\ca L\cdot\cb U</eq>
+<figure data-fig="lu"></figure>
+<where>
+L :: lower triangular, 1 on the diagonal: it stores the multipliers
+U :: upper triangular: the result of Gauss
+</where>
+<p>Then two easy systems, one after the other:</p>
+<eq>\ua{L\,\vec y=\vec b}{from the top down}\qquad\ub{U\,\vec x=\vec y}{from the bottom up}</eq></article>
+
+<article class="bl f"><h3>Finding the entries of L and U</h3>
+<p>Multiply <m>L\cdot U</m> and compare with <m>A</m>, row by row. Each line has one new unknown:</p>
+<eq>\begin{aligned}a_{11}&=\cb{u_{11}}\qquad a_{12}=\cb{u_{12}}\qquad a_{13}=\cb{u_{13}}\\ a_{21}&=\ca{l_{21}}u_{11}\\ a_{22}&=l_{21}u_{12}+\cb{u_{22}}\\ a_{23}&=l_{21}u_{13}+\cb{u_{23}}\\ a_{31}&=\ca{l_{31}}u_{11}\\ a_{32}&=l_{31}u_{12}+\ca{l_{32}}u_{22}\\ a_{33}&=l_{31}u_{13}+l_{32}u_{23}+\cb{u_{33}}\end{aligned}</eq></article>
+
+<article class="bl ex"><h3>LU example</h3>
+<p>The multipliers 4, 7 and 2 from Gauss are in <m>L</m>:</p>
+<eq>\begin{pmatrix}1&2&3\\4&5&6\\7&8&10\end{pmatrix}=\begin{pmatrix}1&0&0\\ \ca4&1&0\\ \ca7&\ca2&1\end{pmatrix}\begin{pmatrix}\cb1&\cb2&\cb3\\0&\cb{-3}&\cb{-6}\\0&0&\cb1\end{pmatrix}</eq>
+<eq>L\vec y=\begin{pmatrix}1\\2\\3\end{pmatrix}\Rightarrow\vec y=\begin{pmatrix}1\\-2\\0\end{pmatrix}</eq>
+<eq>U\vec x=\vec y\;\Rightarrow\;\vec x=\begin{pmatrix}-1/3\\2/3\\0\end{pmatrix}</eq></article>
+
+<article class="bl warn"><h3>Small pivot: swap the rows</h3>
+<p>A tiny pivot gives a huge multiplier, and rounding destroys the result. With 3 significant digits, 1.234 · 10⁶ is stored as 1.23 · 10⁶.</p>
+<eq>\left(\begin{array}{cc|c}\cb{0.0001}&1&1\\1&1&2\end{array}\right)\quad\text{exact: }x_1\approx x_2\approx1</eq>
+<table><tr><th>With 3 digits</th><th>x₁</th><th>x₂</th></tr><tr><td>No swap (multiplier 10 000)</td><td><b>0</b></td><td>1</td></tr><tr><td>Rows swapped first</td><td>1</td><td>1</td></tr></table></article>
+
+<article class="bl f"><h3>LU with row swaps</h3>
+<p>Put the largest entry of the column (in absolute value) on the diagonal. Swap the entries of <m>b</m> in the same way:</p>
+<eq>\cc P A\,\vec x=\cc P\,\vec b\qquad L\,\ub{U\vec x}{y}=\cc P\,\vec b</eq>
+<where>
+P :: permutation matrix: the identity with its rows swapped
+</where></article>
+
+<article class="bl f"><h3>Householder transformation</h3>
+<p>A mirror that sends a vector onto the first axis. Its length does not change, and all other entries become 0.</p>
+<eq>H\,\ca{\vec x}=\cb{-\rho\,\vec e_1}</eq>
+<eq>\begin{aligned}\rho&=\operatorname{sign}(x_1)\,\|\vec x\|_2\\ \cc{\vec v}&=\vec x+\rho\,\vec e_1\\ \gamma&=\tfrac12\|\cc{\vec v}\|_2^2=\rho\,v_1\\ H&=I-\frac{\cc{\vec v}\,\cc{\vec v}^{\,T}}{\gamma}\end{aligned}</eq>
+<where>
+\rho :: "rho", length of <m>\vec x</m> with the sign of <m>x_1</m> (take + if <m>x_1=0</m>)
+\vec e_1 :: first axis: <m>(1,0,\dots,0)^T</m>
+\vec v :: direction perpendicular to the mirror
+\gamma :: "gamma", half the squared length of <m>\vec v</m>
+I,\ {}^T :: identity matrix; <m>T</m> = transposed (rows become columns)
+</where></article>
+
+<article class="bl ex"><h3>Householder example</h3>
+<figure data-fig="house"></figure>
+<p><m>\vec x=\binom34</m>: <m>\rho=5</m>, <m>\vec v=\binom84</m>, <m>\gamma=5\cdot8=40</m>.</p>
+<eq>H=I-\frac1{40}\begin{pmatrix}64&32\\32&16\end{pmatrix}=\begin{pmatrix}-0.6&-0.8\\-0.8&0.6\end{pmatrix}</eq>
+<eq>H\binom34=\binom{-5}0</eq></article>
+
+<article class="bl f"><h3>QR decomposition</h3>
+<p>One Householder mirror per column makes <m>A</m> triangular. It works for any matrix.</p>
+<eq>A=\ca Q\cdot\cb R</eq>
+<figure data-fig="qr"></figure>
+<ol><li><m>H_1</m>: built from column 1 of <m>A</m>.</li>
+<li><m>H_2</m>: built from column 2 of <m>A_1=H_1A</m>, <b>without its first entry</b>. Row 1 must stay as it is:</li></ol>
+<eq>H_2=\begin{pmatrix}1&0&0\\0&\star&\star\\0&\star&\star\end{pmatrix}</eq>
+<where>
+R :: upper triangular, here <m>R=A_2=H_2H_1A</m>
+Q :: product of the mirrors: <m>Q^T=H_2H_1</m>, so <m>Q=H_1H_2</m>
+</where></article>
+
+<article class="bl f"><h3>Solving with QR</h3>
+<p><m>Q^TQ=I</m>, so <m>Q</m> moves to the other side for free. Then solve from the bottom up.</p>
+<eq>\cb R\,\vec x=\ca{Q^T}\,\vec b\;\Longleftrightarrow\;A_2\,\vec x=H_2H_1\,\vec b</eq></article>
+
+<article class="bl ex"><h3>QR example</h3>
+<p>Same <m>H</m> as before, because column 1 is <m>\binom34</m>:</p>
+<eq>\begin{pmatrix}3&1\\4&2\end{pmatrix}\vec x=\begin{pmatrix}4\\6\end{pmatrix}</eq>
+<p>Multiply both sides by <m>H</m>:</p>
+<eq>\cb{\begin{pmatrix}-5&-2.2\\0&0.4\end{pmatrix}}\vec x=\begin{pmatrix}-7.2\\0.4\end{pmatrix}</eq>
+<p><m>x_2=\frac{0.4}{0.4}=1</m>, then <m>x_1=\frac{-7.2+2.2}{-5}=1</m>.</p></article>
+</div>
+
+<h2>Linear systems: iterative methods</h2>
+<div class="cols">
+
+<article class="bl f"><h3>When it surely converges</h3>
+<p>Start anywhere and improve <m>\vec x</m> again and again. Jacobi and Gauss-Seidel surely converge if <m>A</m> is strictly diagonally dominant:</p>
+<eq>\ua{|a_{ii}|}{diagonal}>\ub{\sum_{j\ne i}|a_{ij}|}{rest of the row}\quad\text{in every row}</eq>
+<p>System used below, solution (1, 1):</p>
+<eq>\begin{pmatrix}\ca{10}&\cb1\\ \cb2&\ca{10}\end{pmatrix}\begin{pmatrix}x_1\\x_2\end{pmatrix}=\begin{pmatrix}11\\12\end{pmatrix}</eq></article>
+
+<article class="bl f"><h3>Jacobi</h3>
+<p>Isolate <m>x_i</m> in row <m>i</m>. Compute everything from the <span class="ca">old</span> values.</p>
+<eq>\begin{cases}x_1^{(k+1)}=\frac1{10}\big(-\ca{x_2^{(k)}}+11\big)\\[4pt] x_2^{(k+1)}=\frac1{10}\big(-2\,\ca{x_1^{(k)}}+12\big)\end{cases}</eq>
+<where>
+x_1^{(k)} :: value of <m>x_1</m> after <m>k</m> rounds (not a power)
+</where></article>
+
+<article class="bl f"><h3>Gauss-Seidel</h3>
+<p>Same, but use each <span class="cb">new</span> value at once.</p>
+<eq>\begin{cases}x_1^{(k+1)}=\frac1{10}\big(-\ca{x_2^{(k)}}+11\big)\\[4pt] x_2^{(k+1)}=\frac1{10}\big(-2\,\cb{x_1^{(k+1)}}+12\big)\end{cases}</eq></article>
+
+<article class="bl ex"><h3>Jacobi against Gauss-Seidel</h3>
+<p>Start at (0, 0):</p>
+<table><tr><th>k</th><th>Jacobi</th><th>Gauss-Seidel</th></tr>
+<tr><td>1</td><td>(1.1, 1.2)</td><td>(1.1, 0.98)</td></tr>
+<tr><td>2</td><td>(0.98, 0.98)</td><td>(1.002, 0.9996)</td></tr>
+<tr><td>3</td><td>(1.002, 1.004)</td><td>(1.00004, 0.999992)</td></tr></table>
+<figure data-fig="conv"></figure></article>
+
+<article class="bl f"><h3>How many rounds?</h3>
+<p>Each round multiplies the error by the iteration matrix <m>E=I-NA</m>.</p>
+<eq>\begin{aligned}\text{Jacobi:}\quad E&=I-\ca{D^{-1}}A\\ \text{Gauss-Seidel:}\quad E&=I-\cb{(D+L)^{-1}}A\end{aligned}</eq>
+<eq>\cc{\varrho(E)}=\max_i|\lambda_i(E)|\qquad n\ge\frac{\ln\tau}{\ln\cc{\varrho(E)}}</eq>
+<where>
+N :: cheap replacement for <m>A^{-1}</m>
+D,\,L :: diagonal of <m>A</m>; part of <m>A</m> below the diagonal
+\lambda_i :: "lambda", eigenvalues of <m>E</m>
+\varrho :: "rho", spectral radius: about the error factor per round. It converges from any start exactly when <m>\varrho<1</m>
+\tau :: "tau", wanted error factor, e.g. 0.001
+n :: number of rounds
+</where></article>
+
+<article class="bl ex"><h3>Rounds for an error 1000 times smaller</h3>
+<table><tr><th></th><th>Jacobi</th><th>Gauss-Seidel</th></tr>
+<tr><td>E</td><td><m>\begin{pmatrix}0&-0.1\\-0.2&0\end{pmatrix}</m></td><td><m>\begin{pmatrix}0&-0.1\\0&0.02\end{pmatrix}</m></td></tr>
+<tr><td><m>\varrho(E)</m></td><td><m>\sqrt{0.02}=0.141</m></td><td>0.02</td></tr>
+<tr><td><m>\frac{\ln 0.001}{\ln\varrho}</m></td><td>3.53, so 4 rounds</td><td>1.77, so 2 rounds</td></tr></table></article>
+
+<article class="bl warn"><h3>Not the L of LU</h3>
+<p>In <m>(D+L)^{-1}</m>, <m>L</m> is simply copied from <m>A</m> (entries below the diagonal, zeros elsewhere). Nothing is factorised.</p></article>
+
+<article class="bl f"><h3>Relaxation (SOR)</h3>
+<p>Gauss-Seidel, then go less far or further in the same direction.</p>
+<eq>\begin{aligned}x_1^{(k+1)}&=\ca{(1-\omega)\,x_1^{(k)}}+\cb{\tfrac\omega{10}}\big(-x_2^{(k)}+11\big)\\ x_2^{(k+1)}&=\ca{(1-\omega)\,x_2^{(k)}}+\cb{\tfrac\omega{10}}\big(-2\,x_1^{(k+1)}+12\big)\end{aligned}</eq>
+<figure data-fig="sor"></figure>
+<where>
+\omega :: "omega", relaxation weight. It must be between 0 and 2; <m>\omega=1</m> is plain Gauss-Seidel
+</where></article>
+
+<article class="bl"><h3>Descent methods: the idea</h3>
+<p>Turn <m>A\vec x=\vec b</m> into "find the lowest point". From <m>\vec x_k</m>, walk straight downhill until the ground rises again, then turn.</p>
+<eq>\vec x_{k+1}=\vec x_k+\ub{\alpha_k}{how far}\,\ua{\vec d_k}{direction}</eq>
+<where>
+\vec r_k :: residual <m>\vec b-A\vec x_k</m>: what is still missing, 0 at the solution
+\vec d_k :: direction of descent
+\alpha_k :: "alpha", best step length along <m>\vec d_k</m>
+\nabla :: "nabla", gradient: points straight uphill
+</where>
+<p>Any start vector <m>\vec x_0</m> will do.</p></article>
+
+<article class="bl f"><h3>Descent on F: any invertible A</h3>
+<p>Height = squared length of the residual:</p>
+<eq>F(\vec x)=\|\vec b-A\vec x\|_2^2</eq>
+<eq>\begin{aligned}\vec r_k&=\vec b-A\vec x_k\\ \nabla F(\vec x_k)&=-2A^T\vec r_k\\ \ca{\vec d_k}&=-\nabla F(\vec x_k)=2A^T\vec r_k\\ \cb{\alpha_k}&=\frac{\vec r_k^{\,T}A\,\vec d_k}{\vec d_k^{\,T}A^TA\,\vec d_k}\end{aligned}</eq></article>
+
+<article class="bl f"><h3>Descent on G: symmetric positive definite A</h3>
+<eq>G(\vec x)=\tfrac12\,\vec x^{\,T}A\vec x-\vec x^{\,T}\vec b</eq>
+<eq>\begin{aligned}\nabla G(\vec x_k)&=A\vec x_k-\vec b\\ \ca{\vec d_k}&=\vec r_k=\vec b-A\vec x_k\\ \cb{\alpha_k}&=\frac{\vec d_k^{\,T}\vec d_k}{\vec d_k^{\,T}A\,\vec d_k}\end{aligned}</eq>
+<p>Simpler than <m>F</m>: the direction is the residual itself. But <m>A</m> must be symmetric (<m>A^T=A</m>) and positive definite (<m>\vec x^{\,T}A\vec x>0</m> for all <m>\vec x\ne0</m>). Otherwise the lowest point of <m>G</m> is not the solution.</p></article>
+
+<article class="bl ex"><h3>Descent on G zigzags</h3>
+<eq>A=\begin{pmatrix}2&-1\\-1&2\end{pmatrix},\;\vec b=\begin{pmatrix}3\\0\end{pmatrix},\;\text{solution}\begin{pmatrix}2\\1\end{pmatrix}</eq>
+<figure data-fig="descent" data-min="1" data-max="8" data-step="1" data-val="4" data-name="steps" data-out="{v}" data-dec="0"></figure>
+<p>Each turn is a right angle. The ovals are lines of equal <m>G</m>.</p></article>
+
+<article class="bl f"><h3>Conjugate gradient</h3>
+<p>Minimises the same <m>G</m> (same condition on <m>A</m>), but each direction keeps a part of the previous one.</p>
+<eq>\begin{aligned}\vec d_0&=\vec r_0\\ \cb{\beta_k}&=\frac{\|\vec r_k\|_2^2}{\|\vec r_{k-1}\|_2^2}\\ \ca{\vec d_k}&=\vec r_k+\cb{\beta_k}\,\vec d_{k-1}\\ \alpha_k&=\frac{\vec d_k^{\,T}\vec r_k}{\vec d_k^{\,T}A\,\vec d_k}\\ \vec x_{k+1}&=\vec x_k+\alpha_k\,\vec d_k\end{aligned}</eq>
+<where>
+\vec r_k :: residual <m>\vec b-A\vec x_k=-\nabla G(\vec x_k)</m>
+\beta_k :: "beta", how much of the old direction is kept
+</where>
+<p>With <m>n</m> unknowns it arrives in at most <m>n</m> steps (without rounding errors).</p></article>
+
+<article class="bl ex"><h3>Conjugate gradient: two steps are enough</h3>
+<figure data-fig="cg"></figure>
+<table><tr><th>k</th><th>r</th><th>β</th><th>d</th><th>α</th><th>next x</th></tr>
+<tr><td>0</td><td>(3, 0)</td><td></td><td>(3, 0)</td><td>1/2</td><td>(1.5, 0)</td></tr>
+<tr><td>1</td><td>(0, 1.5)</td><td>1/4</td><td>(0.75, 1.5)</td><td>2/3</td><td>(2, 1)</td></tr></table></article>
+</div>
+
+<script>
+/* ---------- differential equations: y' = y, y(0) = 1 ---------- */
+const oX = t => 26 + t * 235, oY = y => 158 - (y - 1) * 74;
+const odeBase = (tail = '') => axis('M12 174H345') + L(seq(0, 1, 40, t => [oX(t), oY(Math.exp(t))]), GREY, 'thin') + T(oX(0), 190, 'tₙ') + T(oX(1), 190, 'tₙ + h') + T(oX(1) + 14, oY(Math.E) - 1, 'exact 2.718', '', '#55554f') + tail;
+const seg = (t, y, s, c, w = .11) => L([[oX(t - w), oY(y - s * w)], [oX(t + w), oY(y + s * w)]], c);
+FIG.euler = n => {
+  const X = t => 26 + t * 140, Y = y => 172 - (y - 1) * 23.5, p = [[0, 1]], h = 2 / n;
+  for (let i = 0; i < n; i++) { const [t, y] = p[i]; p.push([t + h, y + h * y]); }
+  const e = p[n][1], q = p.map(([t, y]) => [X(t), Y(y)]);
+  return svg(205, 'Euler steps stay below the exact curve', axis('M12 184H345') + L(seq(0, 2, 60, t => [X(t), Y(Math.exp(t))]), GREY, 'thin') + L(q, A) + q.map(([x, y]) => D(x, y, 4.5, A)).join('')
+    + T(X(2) + 8, Y(7.39) + 4, 'exact', '', '#55554f') + (e < 6.75 ? T(X(2) + 8, Y(e) + 5, 'Euler', '', A) : '') + T(X(0), 200, '0') + T(X(2), 200, 't = 2') + (n < 7 ? L([[X(0), 178], [X(h), 178]], B, 'thin') + T(X(h / 2), 200, 'h', 'm', B) : '') + T(30, 24, "y′ = y,  y(0) = 1", ''));
+};
+FIG.mid = () => svg(196, 'Midpoint method, one step', odeBase(L([[oX(0), oY(1)], [oX(.5), oY(1.5)]], A) + L([[oX(0), oY(1)], [oX(1), oY(2.5)]], B, 'thin dash') + seg(.5, 1.5, 1.5, B)
+  + D(oX(0), oY(1), 5, INK) + D(oX(.5), oY(1.5), 5, A) + D(oX(1), oY(2.5), 5, B) + T(oX(.22), oY(1.2) + 20, 'slope s₁', '', A) + T(oX(.5) + 14, oY(1.5) + 8, 'slope s₂ here', '', B) + T(oX(1) + 14, oY(2.5) + 7, '2.5', '', B) + T(oX(.5), 190, 'tₙ + h/2') + T(30, 24, 'same slope s₂,', '', B) + T(30, 40, 'from the start', '', B)));
+FIG.heun = () => svg(196, 'Trapezoid method, one step', odeBase(L([[oX(0), oY(1)], [oX(1), oY(2)]], A) + L([[oX(0), oY(1)], [oX(1), oY(2.5)]], C, 'thin dash') + seg(1, 2, 2, B)
+  + D(oX(0), oY(1), 5, INK) + D(oX(1), oY(2), 5, A) + D(oX(1), oY(2.5), 5, C) + T(oX(.5), oY(1.5) + 26, 'slope s₁', 'm', A) + T(oX(1) + 14, oY(2) + 8, 'slope s₂', '', B) + T(oX(1) + 14, oY(2.5) + 7, '2.5', '', C) + T(30, 40, 'average slope', '', C)));
+FIG.rk4 = () => svg(196, 'Four slopes of RK4', odeBase(seg(0, 1, 1, A, .1) + seg(.5, 1.5, 1.5, B, .08) + seg(.5, 1.75, 1.75, B, .08) + seg(1, 2.75, 2.75, C, .045)
+  + D(oX(0), oY(1), 5, A) + D(oX(.5), oY(1.5), 5, B) + D(oX(.5), oY(1.75), 5, B) + D(oX(1), oY(2.75), 5, C)
+  + T(oX(.1) + 6, oY(1) + 2, 's₁ = 1', '', A) + T(oX(.5) + 18, oY(1.5) + 10, 's₂ = 1.5', '', B) + T(oX(.5) - 18, oY(1.75) - 2, 's₃ = 1.75', 'e', B) + T(oX(1) - 14, oY(2.75) + 2, 's₄ = 2.75', 'e', C) + T(oX(1) + 14, oY(2.47) + 4, 'RK4 2.708', '', INK) + T(oX(.5), 190, 'tₙ + h/2')));
+FIG.order = () => {
+  const R = [z => 1 + z, z => 1 + z + z * z / 2, z => 1 + z + z * z / 2 + z ** 3 / 6, z => 1 + z + z * z / 2 + z ** 3 / 6 + z ** 4 / 24];
+  const X = k => 46 + (k - 1) * 43, Y = e => 18 - Math.log10(e) * 14, col = [GREY, A, B, C], nm = ['Euler', 'order 2', 'order 3', 'RK4'];
+  return svg(176, 'Error against step size for orders 1 to 4', axis('M32 8V154H340') + R.map((r, i) => { const p = seq(1, 6, 5, k => [X(k), Y(Math.abs(r(2 ** -k) ** (2 ** k) - Math.E))]); return L(p, col[i]) + p.map(q => D(q[0], q[1], 4, col[i])).join('') + T(X(6) + 10, p[5][1] + 5, nm[i], '', i ? col[i] : '#55554f'); }).join('')
+    + T(X(1), 171, 'h = 1/2') + T(X(6), 171, '1/64') + T(100, 16, 'error (log scale)', ''));
+};
+FIG.adapt = () => svg(128, 'Accept the step or retry with a smaller step', box(6, 12, 92, 42, 'Step h,\nget e') + arrow(98, 33, 132, 33) + box(132, 12, 96, 42, '|e| small\nenough?', INK) + arrow(228, 33, 262, 33) + T(244, 25, 'yes') + box(262, 12, 92, 42, 'Accept, try\na larger h', C)
+  + arrow(180, 54, 180, 82) + T(188, 73, 'no', '') + box(132, 82, 96, 42, 'Reject,\nhalve h', B) + L([[132, 103], [52, 103], [52, 80]], INK, 'thin') + arrow(52, 82, 52, 54));
+
+/* ---------- nonlinear equations ---------- */
+FIG.bis = () => {
+  const X = x => 24 + (x - 1) * 270, Y = f => 72 - f * 27, r = Math.SQRT2, I = [[1, 2], [1, 1.5], [1.25, 1.5], [1.375, 1.5]];
+  return svg(166, 'Bisection halves the interval around the root', axis('M10 72H345') + L([[X(r), 72], [X(r), 160]], GREY, 'thin dash') + L(seq(1, 2, 40, x => [X(x), Y(x * x - 2)]), A) + T(X(1.86), 22, 'f(x)', 'e', A) + D(X(r), 72, 5, INK) + T(X(r) - 6, 62, 'root r', 'e') + T(X(1) - 6, 62, 'a', 'm') + T(X(2) + 8, 88, 'b', 'm')
+    + I.map(([a, b], i) => { const y = 106 + i * 17; return L([[X(a), y], [X(b), y]], A) + D(X((a + b) / 2), y, 5, B) + T(352, y + 5, 'k = ' + i, 'e'); }).join('') + T(X(1.5) + 8, 98, sub('x', '0'), '', B));
+};
+FIG.newton = n => {
+  const X = x => 20 + (x - 1) * 152, Y = f => 142 - f * 17, f = x => x * x - 2, xs = [3];
+  for (let i = 0; i < n; i++) xs.push(xs[i] - f(xs[i]) / (2 * xs[i]));
+  let s = axis('M8 142H352') + L(seq(1, 3.08, 60, x => [X(x), Y(f(x))]), A);
+  xs.forEach((x, i) => { if (i < n) s += L([[X(x), Y(0)], [X(x), Y(f(x))]], GREY, 'thin dash') + L([[X(x), Y(f(x))], [X(xs[i + 1]), Y(0)]], B, 'thin') + D(X(x), Y(f(x)), 5, A); s += D(X(x), Y(0), 4.5, B); if (!(n === 3 && i === 2)) s += T(X(x), 162, sub('x', i), 'm', B); });
+  return svg(172, 'Newton follows tangents to the axis', s + T(X(2.45), Y(f(2.62)), 'f(x)', 'e', A) + T(X(1.32), 128, 'root r', 'e') + D(X(Math.SQRT2), 142, 4, INK));
+};
+FIG.secant = () => {
+  const X = x => 20 + (x - 1) * 152, Y = f => 142 - f * 17, f = x => x * x - 2, a = 3, b = 2.4, c = b - f(b) * (b - a) / (f(b) - f(a));
+  return svg(172, 'The secant line cuts the axis at the next guess', axis('M8 142H352') + L(seq(1, 3.08, 60, x => [X(x), Y(f(x))]), A) + [a, b].map(x => L([[X(x), Y(0)], [X(x), Y(f(x))]], GREY, 'thin dash')).join('') + L([[X(a), Y(f(a))], [X(c), Y(0)]], B, 'thin')
+    + [a, b].map(x => D(X(x), Y(f(x)), 5, A)).join('') + D(X(c), Y(0), 5, B) + D(X(Math.SQRT2), 142, 4, INK) + T(X(a), 162, sub('x', 0)) + T(X(b), 162, sub('x', 1)) + T(X(c), 162, sub('x', 2), 'm', B) + T(X(1.32), 128, 'root r', 'e') + T(X(2.5), Y(f(2.75)), 'f(x)', 'e', A));
+};
+FIG.cobweb = () => {
+  const X = x => 70 + x * 190, Y = y => 178 - y * 155, F = Math.cos; let x = .15; const p = [[X(x), Y(0)]];
+  for (let i = 0; i < 7; i++) { const y = F(x); p.push([X(x), Y(y)], [X(y), Y(y)]); x = y; }
+  return svg(203, 'Fixed point iteration spirals to the crossing', axis('M58 178H330M70 190V8') + L([[X(0), Y(0)], [X(1.08), Y(1.08)]], GREY) + L(seq(0, 1.13, 40, t => [X(t), Y(F(t))]), A) + L(p, B, 'thin') + D(X(.7391), Y(.7391), 5, INK)
+    + T(X(1.08) + 6, Y(1.08) + 14, 'y = x', '', '#55554f') + T(X(1.13) + 8, Y(F(1.13)) + 6, 'y = F(x)', '', A) + T(X(.15), 195, sub('x', 0), 'm', B) + L([[X(.7391), Y(.7391)], [X(.7391), Y(0)]], INK, 'thin dash') + T(X(.7391), 195, 'r = 0.739'));
+};
+FIG.domain = () => {
+  const X = x => 105 + x * 70, Y = y => 78 - y * 70, r = [X(.6), Y(.7)]; let p = [[0, 0]];
+  for (let i = 0; i < 6; i++) { const [x, y] = p[i]; p.push([(x * x + y * y + 6) / 10, (x * y * y + x + 5) / 10]); }
+  return svg(156, 'F sends the square D into a small box inside D', rect(X(-1), Y(1), 140, 140, A, .16) + axis(`M22 78H188M105 2V154`) + rect(r[0], r[1], X(.8) - X(.6), Y(.3) - Y(.7), B, .35) + L(p.slice(0, 3).map(([x, y]) => [X(x), Y(y)]), INK, 'thin') + D(X(0), Y(0), 5, INK) + D(X(.6815), Y(.592), 5, B)
+    + T(X(-.85), Y(.8), 'D', '', A) + T(X(0) - 8, Y(0) + 18, 'start', 'e') + T(X(-1) + 4, Y(0) - 5, '−1', '') + T(X(1) + 5, Y(0) - 5, '1', '') + arrow(212, 40, X(.8) + 4, 40, B) + T(218, 38, 'all of F(D)', '', B) + T(218, 54, 'lies in this box', '', B) + T(218, 108, 'dot: solution', '', B) + T(218, 124, '(0.681, 0.592)', '', B));
+};
+
+/* ---------- interpolation ---------- */
+const lag = [x => (x - 1) * (x - 2) / 2, x => -x * (x - 2), x => x * (x - 1) / 2];
+FIG.interp = () => {
+  const X = x => 50 + x * 125, Y = y => 160 - y * 43, P2 = x => -1.5 * x * x + 3.5 * x + 1, q = [[0, 1], [1, 3], [2, 2]];
+  return svg(186, 'A parabola through three points', axis('M20 160H345') + q.map(([x, y]) => L([[X(x), 160], [X(x), Y(y)]], GREY, 'thin dash')).join('') + L(seq(-.15, 2.2, 60, x => [X(x), Y(P2(x))]), A) + q.map(([x, y], i) => D(X(x), Y(y), 6, B) + T(X(x), 177, sub('x', i))).join('') + T(X(0) + 12, Y(1) + 8, sub('y', 0), '', B) + T(X(1) - 8, Y(3) - 9, sub('y', 1), 'e', B) + T(X(2) + 11, Y(2) - 2, sub('y', 2), '', B) + T(X(1.45), Y(3.2), 'P₂(x)', '', A));
+};
+FIG.basis = () => {
+  const X = x => 40 + x * 140, Y = y => 118 - y * 85, col = [A, B, C];
+  return svg(150, 'Three Lagrange basis polynomials', axis('M20 118H345') + L([[X(-.1), Y(1)], [X(2.1), Y(1)]], GREY, 'thin dash') + lag.map((f, i) => L(seq(0, 2, 50, x => [X(x), Y(f(x))]), col[i])).join('') + lag.map((f, i) => D(X(i), Y(1), 5, col[i])).join('') + [0, 1, 2].map(i => D(X(i), Y(0), 4, INK) + T(X(i), 144, sub('x', i))).join('') + T(X(0) - 8, Y(1) - 8, 'ℓ₀', 'm', A) + T(X(1), Y(1) - 10, 'ℓ₁', 'm', B) + T(X(2), Y(1) - 10, 'ℓ₂', 'm', C) + T(X(2) + 24, Y(1) + 5, '1') + T(X(2) + 24, Y(0) - 5, '0'));
+};
+
+/* ---------- integration ---------- */
+const iX = x => 24 + x * 100, iY = y => 132 - y * 105, sinc = () => L(seq(0, Math.PI, 80, x => [iX(x), iY(Math.sin(x))]), INK, 'thin');
+const iEnd = t => axis('M10 132H352') + T(iX(0), 149, '0') + T(iX(Math.PI), 149, 'π') + T(180, 149, t);
+FIG.trap = n => {
+  const h = Math.PI / n, p = seq(0, Math.PI, n, x => [iX(x), iY(Math.sin(x))]), v = h * seq(0, Math.PI, n, x => Math.sin(x)).reduce((s, y, i) => s + y * (i && i < n ? 1 : .5), 0);
+  return svg(154, 'Trapezoids under a sine arch', P([...p, [iX(Math.PI), 132], [iX(0), 132]], A) + sinc() + p.map(q => L([[q[0], 132], q], A, 'thin')).join('') + L(p, A) + p.map(q => D(q[0], q[1], 4, A)).join('') + iEnd(`T = ${nf(v, 4)}  (exact 2)`) + T(iX(2.62), 48, 'sin x', ''));
+};
+FIG.midr = () => {
+  const n = 4, h = Math.PI / n;
+  return svg(154, 'Midpoint rectangles under a sine arch', [0, 1, 2, 3].map(j => { const m = (j + .5) * h, y = iY(Math.sin(m)); return P([[iX(j * h), 132], [iX(j * h), y], [iX(j * h + h), y], [iX(j * h + h), 132]], B) + L([[iX(j * h), 132], [iX(j * h), y], [iX(j * h + h), y], [iX(j * h + h), 132]], B, 'thin'); }).join('') + sinc() + [0, 1, 2, 3].map(j => { const m = (j + .5) * h; return D(iX(m), iY(Math.sin(m)), 5, B); }).join('') + iEnd('M = 2.0523  (exact 2)'));
+};
+FIG.simp = n => {
+  const f = x => 1.1 + .75 * Math.sin(2.2 * x) + .15 * x, X = x => 24 + x * 104, Y = y => 142 - y * 53, S = (m) => { const h = 3 / (2 * m); let s = f(0) + f(3); for (let j = 1; j < 2 * m; j++) s += (j % 2 ? 4 : 2) * f(j * h); return s * h / 3; };
+  const h = 3 / (2 * n), quad = x => { const k = Math.min(n - 1, Math.floor(x / (2 * h) + 1e-9)), a = 2 * k * h, u = (x - a) / h; return f(a) * lag[0](u) + f(a + h) * lag[1](u) + f(a + 2 * h) * lag[2](u); };
+  const q = seq(0, 3, 40 * n, x => [X(x), Y(quad(x))]);
+  return svg(164, 'Parabolas of the composite Simpson rule', P([...q, [X(3), 142], [X(0), 142]], B) + axis('M10 142H352') + L(q, B) + L(seq(0, 3, 90, x => [X(x), Y(f(x))]), INK, 'thin') + Array.from({ length: 2 * n + 1 }, (_, j) => L([[X(j * h), 142], [X(j * h), Y(f(j * h))]], j % 2 ? GREY : B, 'thin' + (j % 2 ? ' dash' : '')) + D(X(j * h), Y(f(j * h)), 4.5, B)).join('')
+    + T(180, 159, `S = ${nf(S(n), 4)}  (exact ${nf(S(400), 4)})`) + T(X(1.75), 32, 'thin black line: f', ''));
+};
+FIG.romberg = () => {
+  const t = [['0', ''], ['1.5708', '2.0944'], ['1.8961', '2.0046', '1.9986']], x = [76, 190, 304], y = [50, 100, 150], h = ['h', 'h/2', 'h/4']; let s = '';
+  for (let i = 1; i < 3; i++) for (let j = 1; j <= i; j++) s += arrow(x[j - 1] + 36, y[i], x[j] - 37, y[i], B) + arrow(x[j - 1] + 36, y[i - 1] + 8, x[j] - 37, y[i] - 9, C);
+  t.forEach((r, i) => r.forEach((v, j) => { if (v) s += box(x[j] - 35, y[i] - 15, 70, 30, v, j ? (j > 1 ? INK : B) : A); }));
+  return svg(170, 'Romberg triangle with arrows from the two neighbours', s + h.map((v, i) => T(32, y[i] + 5, v, 'e')).join('') + ['trapezoid', 'j = 1', 'j = 2'].map((v, j) => T(x[j], 24, v, 'm', j ? (j > 1 ? INK : B) : A)).join(''));
+};
+FIG.gaussq = () => {
+  const f = t => 2.2 - 1.4 * t * t + .4 * t ** 3, X = t => 165 + t * 130, Y = y => 142 - y * 50, g = 1 / Math.sqrt(3), l = t => f(-g) + (f(g) - f(-g)) * (t + g) / (2 * g);
+  const z = (a, b, c) => P([...seq(a, b, 30, t => [X(t), Y(f(t))]), [X(b), Y(l(b))], [X(a), Y(l(a))]], c);
+  return svg(166, 'A line through two Gauss points balances the areas', z(-1, -g, B) + z(-g, g, C) + z(g, 1, B) + axis('M14 142H318') + L([[X(-1), 142], [X(-1), Y(l(-1))], [X(1), Y(l(1))], [X(1), 142]], A) + L(seq(-1, 1, 60, t => [X(t), Y(f(t))]), INK, 'thin') + [-g, g].map(t => L([[X(t), 142], [X(t), Y(f(t))]], B, 'thin dash') + D(X(t), Y(f(t)), 6, B)).join('')
+    + T(X(-1), 160, '−1') + T(X(1), 160, '1') + T(X(-g), 160, '−1/√3', 'm', B) + T(X(g), 160, '1/√3', 'm', B) + T(X(0), 23, 'f(t)') + T(X(0), 48, 'missing', 'm', C) + T(X(1) + 7, 70, 'excess', '', B) + T(X(0), 100, 'area of the', 'm', A) + T(X(0), 116, 'trapezoid', 'm', A));
+};
+FIG.mapq = () => {
+  const X = t => 180 + t * 95, Z = t => 180 + t * 150, g = 1 / Math.sqrt(3), p = [[-1, INK], [-g, B], [0, A], [g, B], [1, INK]], up = ['−1', '−1/√3', '0', '1/√3', '1'], dn = ['a', '', 'm', '', 'b'];
+  return svg(98, 'The interval from -1 to 1 is stretched onto a to b', axis(`M${X(-1)} 28H${X(1)}M${Z(-1)} 76H${Z(1)}`) + p.map(([t, c], i) => arrow(X(t), 32, Z(t), 70, c) + D(X(t), 28, 5, c) + D(Z(t), 76, 5, c) + T(X(t), 16, up[i], 'm', c) + (dn[i] ? T(Z(t), 95, dn[i], 'm', c) : '')).join('') + T(12, 32, 't', 'm') + T(12, 80, 'x', 'm'));
+};
+
+/* ---------- Bezier ---------- */
+FIG.bezier = () => {
+  const p = [[40, 140], [80, 30], [240, 22], [310, 128]], b = t => [0, 1].map(d => (1 - t) ** 3 * p[0][d] + 3 * t * (1 - t) ** 2 * p[1][d] + 3 * t * t * (1 - t) * p[2][d] + t ** 3 * p[3][d]);
+  return svg(166, 'A cubic Bezier curve touches only its first and last control point', L(p, GREY, 'thin dash') + L(seq(0, 1, 60, b), A) + p.map((q, i) => D(q[0], q[1], 6, i % 3 ? GREY : B)).join('') + T(40, 162, 'P₀', 'm', B) + T(62, 28, 'P₁', 'm', '#55554f') + T(258, 20, 'P₂', '', '#55554f') + T(310, 150, 'P₃', 'm', B) + T(165, 78, 'curve B(t)', 'm', A));
+};
+FIG.castel = t => {
+  const S = ([x, y]) => [25 + (x - 1) * 98, 180 - (y - 1) * 98], b = [[1, 1], [2, 2.5], [4, 1.5]], mix = (p, q) => [0, 1].map(d => (1 - t) * p[d] + t * q[d]), u = mix(b[0], b[1]), v = mix(b[1], b[2]), w = mix(u, v);
+  const B2 = s => S([0, 1].map(d => (1 - s) ** 2 * b[0][d] + 2 * s * (1 - s) * b[1][d] + s * s * b[2][d])), [p, q, r] = [u, v, w].map(S), sp = (n, l) => `${n}<tspan dy="-6" font-size="10">${l}</tspan><tspan dy="6">&#8203;</tspan>`, mid = t > .13 && t < .87;
+  return svg(206, 'De Casteljau construction of a point on a Bezier curve', L(b.map(S), GREY, 'thin') + L(seq(0, 1, 60, B2), GREY, 'thin dash') + L(seq(0, t, 40, B2), B) + L([p, q], A) + b.map(S).map(z => D(z[0], z[1], 6, INK)).join('') + D(p[0], p[1], 6, A) + D(q[0], q[1], 6, A) + D(r[0], r[1], 7, B)
+    + T(25, 202, 'b₀') + T(123, 20, 'b₁') + T(330, 152, 'b₂') + (mid ? T(p[0] - 9, p[1] - 3, sp('b₀', '1'), 'e', A) + T(q[0] + 4, q[1] - 11, sp('b₁', '1'), '', A) + T(r[0] + 6, r[1] + 21, sp('b₀', '2'), '', B) : ''));
+};
+
+/* ---------- matrices ---------- */
+// rows: one string per row, one letter per cell: a b c = colour, 0 = zero, 1 = one, g = grey
+const mat = (x, y, s, rows) => rows.map((r, i) => [...r].map((k, j) => { const c = { a: A, b: B, c: C, g: GREY, 1: A }[k], X = x + j * s, Y = y + i * s; return rect(X + 1, Y + 1, s - 2, s - 2, c || GREY, k === '0' ? .13 : k === 'g' ? .55 : k === '1' ? .3 : 1) + (k === '0' || k === '1' ? T(X + s / 2, Y + s / 2 + 4.5, k) : ''); }).join('')).join('');
+const small = (x, y, s) => `<text x="${x}" y="${y}" class="m" fill="#fff" font-size="11">${s}</text>`;
+FIG.lu = () => svg(102, 'A equals lower triangle times upper triangle', mat(24, 6, 24, ['ggg', 'ggg', 'ggg']) + T(118, 47, '=') + mat(140, 6, 24, ['100', 'a10', 'aa1']) + T(234, 47, '·') + mat(256, 6, 24, ['bbb', '0bb', '00b']) + T(60, 96, 'A') + T(176, 96, 'L', 'm', A) + T(292, 96, 'U', 'm', B));
+FIG.qr = () => svg(104, 'Two mirrors make the matrix triangular', mat(12, 6, 24, ['ggg', 'ggg', 'ggg']) + arrow(90, 42, 138, 42) + T(113, 34, sub('H', 1) + ' ·', 'm', A) + mat(144, 6, 24, ['bcc', '0gg', '0gg']) + arrow(222, 42, 270, 42) + T(245, 34, sub('H', 2) + ' ·', 'm', A) + mat(276, 6, 24, ['bcc', '0bc', '00c']) + T(48, 98, 'A') + T(180, 98, 'A₁') + T(312, 98, 'A₂ = R', 'm', B)
+  + small(156, 22, '−ρ₁') + small(312, 46, '−ρ₂') + small(288, 22, '−ρ₁'));
+FIG.house = () => {
+  const X = x => 172 + x * 27, Y = y => 138 - y * 27;
+  return svg(170, 'A mirror sends x onto the first axis', axis(`M10 138H350`) + L([[X(.55), Y(-1.1)], [X(-2.3), Y(4.6)]], GREY, 'thin dash') + arrow(X(-5), Y(0), X(3), Y(4), C) + arrow(X(0), Y(0), X(3), Y(4), A, '') + arrow(X(0), Y(0), X(-5), Y(0), B, '')
+    + T(X(3) + 8, Y(4) + 6, 'x = (3, 4)', '', A) + T(X(-3), 160, 'H x = (−5, 0)', 'm', B) + T(X(-3.1), Y(1.85), 'v = (8, 4)', 'm', C) + T(X(-2.3) - 8, 24, 'mirror', 'e', '#55554f') + T(346, 156, 'first axis e₁', 'e'));
+};
+
+/* ---------- iterative methods ---------- */
+FIG.conv = () => {
+  const run = gs => { let x = [0, 0], r = [1]; for (let i = 0; i < 5; i++) { const a = (11 - x[1]) / 10; x = [a, (12 - 2 * (gs ? a : x[0])) / 10]; r.push(Math.max(Math.abs(x[0] - 1), Math.abs(x[1] - 1))); } return r; };
+  const X = k => 44 + k * 48, Y = e => 14 - Math.log10(e) * 10.5, d = (r, c) => { const p = r.map((e, k) => [X(k), Y(e)]); return L(p, c) + p.map(q => D(q[0], q[1], 4, c)).join(''); };
+  const j = run(false), g = run(true);
+  return svg(124, 'Gauss-Seidel error falls twice as fast', axis('M32 6V103H330') + d(j, A) + d(g, B) + T(X(5) + 10, Y(j[5]) + 5, 'Jacobi', '', A) + T(X(2.5), Y(g[4]) + 10, 'Gauss-Seidel', 'e', B) + [0, 1, 2, 3, 4, 5].map(k => T(X(k), 119, k ? k : 'k = 0')).join('') + T(100, 14, 'error (log scale)', ''));
+};
+FIG.sor = () => svg(70, 'Relaxation stops before or goes past the Gauss-Seidel value', axis('M14 40H346') + arrow(50, 40, 194, 40, B, '') + D(50, 40, 6, A) + D(126, 40, 6, C) + D(200, 40, 6, B) + D(275, 40, 6, C) + T(50, 22, 'old value', 'm', A) + T(200, 22, 'Gauss-Seidel', 'm', B) + T(50, 62, 'ω = 0') + T(126, 62, 'ω = 0.5', 'm', C) + T(200, 62, 'ω = 1', 'm', B) + T(275, 62, 'ω = 1.5', 'm', C));
+const dX = x => 34 + x * 112, dY = y => 150 - y * 112;
+const oval = c => { const u = Math.sqrt(2 * c), v = Math.sqrt(2 * c / 3), k = Math.SQRT1_2; return L(seq(0, 2 * Math.PI, 90, a => { const p = u * Math.cos(a), q = v * Math.sin(a); return [dX(2 + k * (p + q)), dY(1 + k * (p - q))]; }), GREY, 'thin'); };
+const halo = (x, y, s, c, k = '') => T(x, y, s, k, c).replace('<text', '<text stroke="#ece9df" stroke-width="6" stroke-linejoin="round" paint-order="stroke"');
+const land = () => [3, .75, .1875, .04].map(oval).join('') + D(dX(2), dY(1), 6, INK);
+FIG.descent = n => {
+  let x = [0, 0]; const p = [x];
+  for (let i = 0; i < n; i++) { const r = [3 - 2 * x[0] + x[1], x[0] - 2 * x[1]], a = (r[0] ** 2 + r[1] ** 2) / (2 * r[0] ** 2 - 2 * r[0] * r[1] + 2 * r[1] ** 2); x = [x[0] + a * r[0], x[1] + a * r[1]]; p.push(x); }
+  const q = p.map(([a, b]) => [dX(a), dY(b)]);
+  return svg(178, 'Steepest descent goes to the minimum in a zigzag', land() + L(q, A) + q.map(z => D(z[0], z[1], 4.5, A)).join('') + halo(dX(0) + 2, dY(0) + 20, 'start', A, 'm') + halo(dX(2) + 10, dY(1) - 10, 'solution', INK));
+};
+FIG.cg = () => svg(178, 'Conjugate gradient reaches the minimum in two steps', land() + arrow(dX(0), dY(0), dX(1.5), dY(0), A, '') + arrow(dX(1.5), dY(0), dX(2) - 2, dY(1) + 5, B, '') + D(dX(0), dY(0), 5, A) + D(dX(1.5), dY(0), 5, B) + halo(dX(0) + 2, dY(0) + 20, 'start', A, 'm') + T(dX(.75), dY(0) - 9, 'd₀', 'm', A) + halo(dX(1.75) + 12, dY(.42), 'd₁', B) + halo(dX(2) + 10, dY(1) - 10, 'solution', INK));
+</script>
